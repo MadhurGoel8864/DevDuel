@@ -46,7 +46,7 @@ class BuiltinProblem(Base):
     output_format = mapped_column(Text, nullable=True)
     constraints = mapped_column(Text, nullable=True)
 
-    # GCS URL pointing to the JSON file containing test cases for this problem
+    # Storage URL of the test cases for this problem
     test_cases_url = mapped_column(String(1024), nullable=True)
 
     created_at = mapped_column(

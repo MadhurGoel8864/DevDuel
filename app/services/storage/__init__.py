@@ -1,12 +1,12 @@
 # app/services/storage/__init__.py
 """
-Cloud storage service module.
+Test case storage module.
 
-Provides a singleton GCS storage service for managing test case files.
+Provides a singleton service that keeps test case files in Postgres.
 """
 
-from app.services.storage.gcs import GCSStorageService
+from app.services.storage.database import DatabaseStorageService, StorageError
 
-storage_service = GCSStorageService()
+storage_service = DatabaseStorageService()
 
-__all__ = ["storage_service"]
+__all__ = ["StorageError", "storage_service"]

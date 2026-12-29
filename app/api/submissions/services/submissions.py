@@ -24,9 +24,8 @@ from app.database.models.submissions import (
 from app.services.judge0.client import Judge0Client, Judge0Error, Judge0TimeoutError
 from app.services.judge0.constants import JUDGE0_TO_VERDICT, Judge0StatusId, SUPPORTED_LANGUAGES
 from app.services.judge0.schemas import Judge0SubmissionRequest
-from app.services.storage import storage_service
+from app.services.storage import StorageError, storage_service
 from app.services.storage.cache import get_cached_test_cases, set_cached_test_cases
-from app.services.storage.gcs import StorageError
 
 logger = logging.getLogger(__name__)
 
@@ -205,7 +204,7 @@ class SubmissionService:
         language_id = SUPPORTED_LANGUAGES[language_lower]
         logger.debug(f"[submit] Language resolved: {language_lower} → id={language_id}")
 
-        # ── 5. Fetch test cases from GCS (via the underlying problem) ──────────
+        # ── 5. Fetch test cases from storage (via the underlying problem) ──────────
         contest_problem = await self._dao.get_contest_problem(contest_problem_id)
         if not contest_problem:
             logger.warning(
@@ -234,12 +233,12 @@ class SubmissionService:
                     lambda: storage_service.download_test_cases_from_url(gcs_url),
                 )
             except StorageError as e:
-                logger.error(f"[submit] GCS download failed: {e}")
+                logger.error(f"[submit] Test case download failed: {e}")
                 raise NoTestCasesException()
             await set_cached_test_cases(gcs_url, test_cases)
-            logger.info(f"[submit] GCS cache miss — downloaded and cached {len(test_cases)} test cases")
+            logger.info(f"[submit] Test case cache miss — downloaded and cached {len(test_cases)} test cases")
         else:
-            logger.info(f"[submit] GCS cache hit — {len(test_cases)} test cases")
+            logger.info(f"[submit] Test case cache hit — {len(test_cases)} test cases")
 
         if not test_cases:
             logger.warning(f"[submit] Empty test cases for problem {contest_problem_id}")
@@ -383,7 +382,7 @@ class SubmissionService:
             raise UnsupportedLanguageException(language)
         language_id = SUPPORTED_LANGUAGES[language_lower]
 
-        # ── 5. Fetch test cases from GCS (via cache, same as submit) ──────────
+        # ── 5. Fetch test cases from storage (via cache, same as submit) ──────────
         contest_problem = await self._dao.get_contest_problem(contest_problem_id)
         if not contest_problem:
             logger.warning(f"[run] Contest problem not found: {contest_problem_id}")
@@ -405,12 +404,12 @@ class SubmissionService:
                     lambda: storage_service.download_test_cases_from_url(gcs_url),
                 )
             except StorageError as e:
-                logger.error(f"[run] GCS download failed: {e}")
+                logger.error(f"[run] Test case download failed: {e}")
                 raise NoTestCasesException()
             await set_cached_test_cases(gcs_url, test_cases)
-            logger.info(f"[run] GCS cache miss — downloaded and cached {len(test_cases)} test cases")
+            logger.info(f"[run] Test case cache miss — downloaded and cached {len(test_cases)} test cases")
         else:
-            logger.info(f"[run] GCS cache hit — {len(test_cases)} test cases")
+            logger.info(f"[run] Test case cache hit — {len(test_cases)} test cases")
 
         if not test_cases:
             raise NoTestCasesException()

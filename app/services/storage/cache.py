@@ -1,10 +1,10 @@
 # app/services/storage/cache.py
-"""Redis cache layer for GCS test-case downloads.
+"""Redis cache layer for stored test cases.
 
 Cache key: test_cases:{sha256(gcs_url)[:16]}
 TTL: 1 hour — test cases change rarely; invalidated explicitly on upload.
 
-Avoids the synchronous GCS download on every submission after the first.
+Avoids the database read on every submission after the first.
 """
 import hashlib
 import json

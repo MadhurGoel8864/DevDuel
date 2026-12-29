@@ -51,8 +51,7 @@ from app.database.models.problems import (
 from app.services.judge0.client import Judge0Client, Judge0Error, Judge0TimeoutError
 from app.services.judge0.constants import JUDGE0_TO_VERDICT, Judge0StatusId, SUPPORTED_LANGUAGES
 from app.services.judge0.schemas import Judge0SubmissionRequest
-from app.services.storage import storage_service
-from app.services.storage.gcs import StorageError
+from app.services.storage import StorageError, storage_service
 
 logger = logging.getLogger(__name__)
 

@@ -1,4 +1,4 @@
-"""Seed script: insert Two Sum as a BuiltinProblem and upload its test cases to GCS.
+"""Seed script: insert Two Sum as a BuiltinProblem and upload its test cases to Postgres.
 
 Run from the project root:
     python scripts/seed_two_sum.py
@@ -105,8 +105,8 @@ async def seed(session: AsyncSession) -> None:
         await session.flush()
         print(f"  [inserted] '{PROBLEM['title']}' (id={problem.id})")
 
-    # ── 2. Upload test cases to GCS ───────────────────────────────────────────
-    print(f"  Uploading to GCS...")
+    # ── 2. Upload test cases to Postgres ───────────────────────────────────────────
+    print(f"  Uploading to Postgres...")
     url = storage_service.upload_test_cases(SLUG, testcases)
     print(f"  [uploaded] {url}")
 
@@ -119,7 +119,7 @@ async def seed(session: AsyncSession) -> None:
     print(f"\nDone.")
     print(f"  Problem ID  : {problem.id}")
     print(f"  Slug        : {problem.slug}")
-    print(f"  GCS URL     : {problem.test_cases_url}")
+    print(f"  Storage URL : {problem.test_cases_url}")
     print(f"  Test cases  : {len(testcases)} total, {sample_count} sample")
 
 

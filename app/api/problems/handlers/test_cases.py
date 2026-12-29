@@ -31,8 +31,7 @@ from app.core.exceptions.problems import (
     TestCasesNotFoundException,
 )
 from app.core.responses import APIResponse
-from app.services.storage import storage_service
-from app.services.storage.gcs import StorageError
+from app.services.storage import StorageError, storage_service
 
 logger = logging.getLogger(__name__)
 
@@ -102,7 +101,7 @@ async def upload_test_cases_handler(
     current_user: UserWithPermissions = Depends(require_admin),
     dao: BuiltinProblemDAO = Depends(get_builtin_problem_dao),
 ) -> UploadTestCasesResponse:
-    """Upload test cases for a builtin problem. Replaces any existing test cases in GCS. Requires admin role."""
+    """Upload test cases for a builtin problem. Replaces any existing test cases in storage. Requires admin role."""
     logger.info(
         f"[test_cases] Upload request: problem_id={problem_id}, "
         f"user={current_user.user_id}, count={len(request.data.test_cases)}"
@@ -116,12 +115,12 @@ async def upload_test_cases_handler(
     test_cases_raw = [tc.model_dump() for tc in request.data.test_cases]
 
     logger.debug(
-        f"[test_cases] Uploading to GCS for slug='{problem.slug}', "
+        f"[test_cases] Uploading to storage for slug='{problem.slug}', "
         f"total={len(test_cases_raw)}, "
         f"samples={sum(1 for tc in test_cases_raw if tc.get('is_sample'))}"
     )
     url = storage_service.upload_test_cases(problem.slug, test_cases_raw)
-    logger.info(f"[test_cases] GCS upload complete: {url}")
+    logger.info(f"[test_cases] Upload complete: {url}")
 
     # Save URL on the problem
     problem.test_cases_url = url
@@ -155,7 +154,7 @@ async def upload_custom_test_cases_handler(
 ) -> UploadTestCasesResponse:
     """Upload test cases for a custom (admin-authored) problem.
 
-    Replaces any existing test cases in GCS. Only the problem's owner may upload.
+    Replaces any existing test cases in storage. Only the problem's owner may upload.
     """
     problem = await service.get_owned(current_user.user_id, custom_problem_id)
 
@@ -184,7 +183,7 @@ async def get_custom_test_cases_handler(
     current_user: UserWithPermissions = Depends(require_organizer),
     service: CustomProblemService = Depends(get_custom_problem_service),
 ) -> GetTestCasesResponse:
-    """Fetch all test cases for a custom problem from GCS. Owner-only."""
+    """Fetch all test cases for a custom problem from storage. Owner-only."""
     problem = await service.get_owned(current_user.user_id, custom_problem_id)
     if not problem.test_cases_url:
         raise TestCasesNotFoundException(problem_id=problem.id)
@@ -302,7 +301,7 @@ async def get_test_cases_handler(
     current_user: UserWithPermissions = Depends(require_organizer),
     dao: BuiltinProblemDAO = Depends(get_builtin_problem_dao),
 ) -> GetTestCasesResponse:
-    """Fetch all test cases for a builtin problem from GCS. Requires organizer role."""
+    """Fetch all test cases for a builtin problem from storage. Requires organizer role."""
     problem = await dao.get_by_id(problem_id)
     if not problem or not problem.is_active:
         raise BuiltinProblemNotFoundException(builtin_problem_id=problem_id)
