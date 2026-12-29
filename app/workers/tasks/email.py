@@ -14,6 +14,10 @@ from functools import partial
 from app.services.email import email_service
 from app.services.email.templates import otp_email_template, password_reset_email_template
 from app.services.email.templates.contest_update import contest_update_template
+from app.services.email.templates.organizer_request import (
+    organizer_approved_template,
+    organizer_request_template,
+)
 from app.services.email.templates.team_invite import (
     team_invite_new_user_template,
     team_invite_registered_template,
@@ -152,3 +156,35 @@ async def send_contest_update_task(
         partial(email_service.send_email, email, subject, html_body, True),
     )
     logger.info(f"[task:email] contest update sent to {email}")
+
+
+async def send_organizer_request_task(
+    ctx: dict,
+    admin_email: str,
+    requester_name: str,
+    requester_email: str,
+    approve_url: str,
+) -> None:
+    """Ask an admin to approve a user's organizer request."""
+    subject, html_body = organizer_request_template(
+        requester_name=requester_name,
+        requester_email=requester_email,
+        approve_url=approve_url,
+    )
+    await asyncio.get_event_loop().run_in_executor(
+        None,
+        partial(email_service.send_email, admin_email, subject, html_body, True),
+    )
+    logger.info(f"[task:email] organizer request sent to {admin_email}")
+
+
+async def send_organizer_approved_task(
+    ctx: dict, email: str, name: str, organizer_url: str
+) -> None:
+    """Tell a user that they are now an organizer."""
+    subject, html_body = organizer_approved_template(name=name, organizer_url=organizer_url)
+    await asyncio.get_event_loop().run_in_executor(
+        None,
+        partial(email_service.send_email, email, subject, html_body, True),
+    )
+    logger.info(f"[task:email] organizer approval sent to {email}")

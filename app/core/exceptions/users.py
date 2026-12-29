@@ -77,3 +77,39 @@ class UserValidationException(AppException):
             status_code=400,
             details=details,
         )
+
+
+class AlreadyOrganizerException(AppException):
+    def __init__(self):
+        super().__init__(
+            code="ALREADY_ORGANIZER",
+            message="You are already an organizer. Refresh the page to see the Organizer Panel.",
+            status_code=409,
+        )
+
+
+class OrganizerRequestPendingException(AppException):
+    def __init__(self):
+        super().__init__(
+            code="ORGANIZER_REQUEST_PENDING",
+            message="You have already sent a request. You can send another one after 24 hours.",
+            status_code=409,
+        )
+
+
+class NoAdminAvailableException(AppException):
+    def __init__(self):
+        super().__init__(
+            code="NO_ADMIN_AVAILABLE",
+            message="Organizer requests are not available right now. Please try again later.",
+            status_code=503,
+        )
+
+
+class InvalidOrganizerRequestException(AppException):
+    def __init__(self):
+        super().__init__(
+            code="INVALID_ORGANIZER_REQUEST",
+            message="This approval link has expired or was already used.",
+            status_code=400,
+        )

@@ -15,6 +15,8 @@ from app.workers.tasks.email import (
     send_contest_update_task,
     send_join_request_accepted_task,
     send_join_request_leader_task,
+    send_organizer_approved_task,
+    send_organizer_request_task,
     send_otp_email_task,
     send_password_reset_task,
     send_team_invite_task,
@@ -44,6 +46,8 @@ class WorkerSettings:
         send_join_request_leader_task,
         send_join_request_accepted_task,
         send_contest_update_task,
+        send_organizer_request_task,
+        send_organizer_approved_task,
         start_contest_task,
         end_contest_task,
     ]

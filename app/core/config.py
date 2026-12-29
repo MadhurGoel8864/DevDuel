@@ -109,6 +109,10 @@ class Settings(BaseSettings):
         return f"{self.FRONTEND_BASE_URL}/reset-password"
 
     @property
+    def FRONTEND_ORGANIZER_APPROVE_URL(self) -> str:
+        return f"{self.FRONTEND_BASE_URL}/organizer-requests/approve"
+
+    @property
     def FRONTEND_OAUTH_SUCCESS_URL(self) -> str:
         return f"{self.FRONTEND_BASE_URL}/auth/google/callback"
 

@@ -324,6 +324,27 @@ class UserDAO:
             logger.error(f"Failed to update profile for user {user_id}: {e}")
             raise e
 
+    async def get_admin_emails(self) -> list[str]:
+        """Return the email of every active platform admin."""
+        result = await self._session.execute(
+            select(User.email).where(User.role == "admin", User.is_active.is_(True))
+        )
+        return list(result.scalars().all())
+
+    async def make_organizer(self, user_id: str) -> Optional[User]:
+        """Give a user organizer access. Returns None if the user does not exist."""
+        try:
+            user = await self.get_by_id(user_id)
+            if user:
+                user.is_organizer = True
+                await self._session.commit()
+                await self._session.refresh(user)
+            return user
+        except Exception as e:
+            await self._session.rollback()
+            logger.error(f"Failed to make user {user_id} an organizer: {e}")
+            raise e
+
     async def update_last_login(self, user_id: str) -> User:
         """
         Update user's last_login_at timestamp.

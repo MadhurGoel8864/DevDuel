@@ -118,7 +118,38 @@ class UserUpdateResponseData(UserBaseData, ISTDatetimeMixin):
     updated_at: datetime
 
 
+class OrganizerRequestStatusData(BaseSchema):
+    """
+    Whether the current user has a recent organizer request.
+    """
+
+    pending: bool
+
+
+class OrganizerApprovalData(BaseSchema):
+    token: str
+
+
+class OrganizerApprovalRequest(BaseRequestSchema):
+    """
+    Request schema for approving an organizer request from the emailed link.
+    """
+
+    data: OrganizerApprovalData
+
+
+class OrganizerApprovalResponseData(BaseSchema):
+    """
+    The user who was made an organizer.
+    """
+
+    name: str
+    email: str
+
+
 # Final response aliases
+OrganizerRequestStatusResponse = APIResponse[OrganizerRequestStatusData]
+OrganizerApprovalResponse = APIResponse[OrganizerApprovalResponseData]
 UserCreateResponse = APIResponse[UserCreateResponseData]
 UserGetResponse = APIResponse[UserGetResponseData]
 UserUpdateResponse = APIResponse[UserUpdateResponseData]
