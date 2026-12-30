@@ -294,14 +294,16 @@ class UserDAO:
         user_id: str,
         full_name: str | None,
         username: str | None,
+        profile_img_url: str | None = None,
     ) -> User:
         """
-        Update a user's full_name and/or username.
+        Update a user's supplied profile fields.
 
         Args:
             user_id: User ID to update.
             full_name: New full name, or None to leave unchanged.
             username: New username, or None to leave unchanged.
+            profile_img_url: Built-in portrait path, or None to preserve the photo.
 
         Returns:
             User: Updated user instance.
@@ -315,6 +317,8 @@ class UserDAO:
                 user.full_name = full_name
             if username is not None:
                 user.username = username
+            if profile_img_url is not None:
+                user.profile_img_url = profile_img_url
 
             await self._session.commit()
             await self._session.refresh(user)

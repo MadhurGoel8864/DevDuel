@@ -51,7 +51,7 @@ async def update_profile_handler(
     current_user: UserWithPermissions = Depends(get_current_user),
     user_service: UserService = Depends(get_user_service),
 ) -> UserUpdateResponse:
-    """Update the authenticated user's full_name and/or username."""
+    """Update the signed-in user's name, username or Arcade portrait."""
     user = await user_service.update_profile(current_user.user_id, request.data)
     logger.info(f"Profile updated for user: {user.id}")
     return UserUpdateResponse(data=UserUpdateResponseData.model_validate(user))

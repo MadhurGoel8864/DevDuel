@@ -148,7 +148,7 @@ class UserService:
 
         Args:
             user_id: ID of the user to update.
-            update_data: Fields to update (both optional).
+            update_data: Profile fields to update.
 
         Returns:
             User: The updated user instance.
@@ -173,6 +173,10 @@ class UserService:
             user_id=user_id,
             full_name=update_data.full_name,
             username=update_data.username,
+            profile_img_url=(
+                f"/arcade/players/{update_data.avatar_id}.webp"
+                if update_data.avatar_id is not None else None
+            ),
         )
 
     async def get_or_create_oauth_user(

@@ -48,6 +48,7 @@ class TeamMemberResponseData(BaseSchema, ISTDatetimeMixin):
     created_at: datetime
     username: str | None = None
     email: str | None = None
+    profile_img_url: str | None = None
 
     @model_validator(mode="before")
     @classmethod
@@ -61,6 +62,7 @@ class TeamMemberResponseData(BaseSchema, ISTDatetimeMixin):
                 "created_at": data.created_at,
                 "username": data.user.username,
                 "email": data.user.email,
+                "profile_img_url": data.user.profile_img_url,
             }
         return data
 

@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, EmailStr
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 from app.core.responses import APIResponse
 from app.core.security.password import PasswordStr
@@ -94,11 +94,12 @@ class UserListResponseData(UserBaseData, ISTDatetimeMixin):
 class UserUpdateData(BaseSchema):
     """
     Data schema for updating a user's profile.
-    Both fields are optional; only provided fields are updated.
+    All fields are optional; only provided fields are updated.
     """
 
     full_name: str | None = None
     username: str | None = None
+    avatar_id: int | None = Field(default=None, strict=True, ge=0, le=15)
 
 
 class UserUpdateRequest(BaseRequestSchema):
